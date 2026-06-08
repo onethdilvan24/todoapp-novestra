@@ -1,6 +1,7 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, CheckSquare, LogOut, Menu, X } from 'lucide-react';
 import { useState } from 'react';
+import { useAuth0 } from '@auth0/auth0-react';
 import { useTodo } from '../../context/TodoContext';
 
 const navItems = [
@@ -9,14 +10,13 @@ const navItems = [
 ];
 
 export default function Navbar() {
-  const navigate = useNavigate();
+  const { logout, user } = useAuth0();
   const { stats } = useTodo();
-  const username = localStorage.getItem('novestra_user') ?? 'User';
+  const username = user?.name ?? user?.email ?? 'User';
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = () => {
-    localStorage.removeItem('novestra_user');
-    navigate('/');
+    logout({ logoutParams: { returnTo: window.location.origin } });
   };
 
   const initials = username

@@ -1,8 +1,19 @@
 import { Navigate } from 'react-router-dom';
 import { ReactNode } from 'react';
+import { useAuth0 } from '@auth0/auth0-react';
+import { Loader } from 'lucide-react';
 
 export default function ProtectedRoute({ children }: { children: ReactNode }) {
-  const user = localStorage.getItem('novestra_user');
-  if (!user) return <Navigate to="/" replace />;
+  const { isAuthenticated, isLoading } = useAuth0();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <Loader size={28} className="text-brand-600 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) return <Navigate to="/" replace />;
   return <>{children}</>;
 }
