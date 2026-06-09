@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { Plus, X, Loader } from 'lucide-react';
 import { useTodo } from '../context/TodoContext';
 import TodoList from '../components/todo/TodoList';
 import TodoForm from '../components/todo/TodoForm';
@@ -7,25 +7,21 @@ import Filter from '../components/todo/Filter';
 import { Todo } from '../types';
 
 export default function TodosPage() {
-  const { dispatch, filteredTodos } = useTodo();
+  const { filteredTodos, isLoading, error, addTodo, updateTodo, deleteTodo, toggleTodo } = useTodo();
   const [showAddPanel, setShowAddPanel] = useState(false);
 
-  const handleAdd = (data: Omit<Todo, 'id' | 'createdAt'>) => {
-    dispatch({ type: 'ADD_TODO', payload: data });
+  const handleAdd = async (data: Omit<Todo, 'id' | 'createdAt'>) => {
+    await addTodo(data);
     setShowAddPanel(false);
   };
 
-  const handleToggle = (id: string) => {
-    dispatch({ type: 'TOGGLE_TODO', payload: id });
-  };
-
-  const handleEdit = (id: string, updates: Partial<Omit<Todo, 'id' | 'createdAt'>>) => {
-    dispatch({ type: 'EDIT_TODO', payload: { id, updates } });
-  };
-
-  const handleDelete = (id: string) => {
-    dispatch({ type: 'DELETE_TODO', payload: id });
-  };
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-32">
+        <Loader size={28} className="text-brand-600 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -57,6 +53,12 @@ export default function TodosPage() {
         </button>
       </div>
 
+      {error && (
+        <div className="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">
+          {error}
+        </div>
+      )}
+
       {/* Add task panel */}
       {showAddPanel && (
         <div className="bg-white rounded-2xl border border-brand-200 shadow-card p-5">
@@ -71,9 +73,9 @@ export default function TodosPage() {
       {/* Task list */}
       <TodoList
         todos={filteredTodos}
-        onToggle={handleToggle}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
+        onToggle={toggleTodo}
+        onEdit={(id, updates) => updateTodo(id, updates)}
+        onDelete={deleteTodo}
       />
     </div>
   );

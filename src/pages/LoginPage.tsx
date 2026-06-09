@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
-import { CheckSquare, ArrowRight, Loader } from 'lucide-react';
+import { ArrowRight, Loader } from 'lucide-react';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -28,8 +28,8 @@ export default function LoginPage() {
           {/* Logo */}
           <div className="flex justify-center mb-8">
             <div className="flex flex-col items-center gap-3">
-              <div className="w-14 h-14 rounded-2xl bg-brand-600 flex items-center justify-center shadow-lg">
-                <CheckSquare size={28} className="text-white" />
+              <div className="w-16 h-16 rounded-2xl overflow-hidden shadow-lg">
+                <img src="/logo.png" alt="Novestra Tasks" className="w-full h-full object-cover" />
               </div>
               <div className="text-center">
                 <h1 className="text-xl font-bold text-gray-900">Novestra Tasks</h1>

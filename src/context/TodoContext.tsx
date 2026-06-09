@@ -4,44 +4,95 @@ import {
   useReducer,
   useEffect,
   useMemo,
+  useCallback,
   ReactNode,
+  useState,
 } from 'react';
-import { Todo, TodoAction, FilterStatus, TodoStats } from '../types';
+import { useAuth0 } from '@auth0/auth0-react';
+import { Todo, FilterStatus, TodoStats } from '../types';
 import { todoReducer } from '../reducers/todoReducer';
-
-const STORAGE_KEY = 'novestra_todos';
+import { useApi, CreateTodoPayload, UpdateTodoPayload } from '../services/api';
 
 interface TodoContextValue {
   todos: Todo[];
-  dispatch: React.Dispatch<TodoAction>;
   filter: FilterStatus;
   setFilter: (filter: FilterStatus) => void;
   filteredTodos: Todo[];
   stats: TodoStats;
+  isLoading: boolean;
+  error: string | null;
+  addTodo: (data: Omit<Todo, 'id' | 'createdAt'>) => Promise<void>;
+  updateTodo: (id: string, updates: Partial<Omit<Todo, 'id' | 'createdAt'>>) => Promise<void>;
+  deleteTodo: (id: string) => Promise<void>;
+  toggleTodo: (id: string) => Promise<void>;
 }
 
 const TodoContext = createContext<TodoContextValue | null>(null);
 
 export function TodoProvider({ children }: { children: ReactNode }) {
-  const [todos, dispatch] = useReducer(todoReducer, [], () => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? (JSON.parse(stored) as Todo[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const { isAuthenticated } = useAuth0();
+  const api = useApi();
 
-  const [filter, setFilterState] = useReducer(
-    (_: FilterStatus, next: FilterStatus) => next,
-    'all' as FilterStatus
-  );
+  const [todos, dispatch] = useReducer(todoReducer, []);
+  const [filter, setFilter] = useState<FilterStatus>('all');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
+  // Fetch todos from API when user is authenticated
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+    if (!isAuthenticated) return;
+
+    setIsLoading(true);
+    setError(null);
+
+    api.getTodos()
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to load todos (${res.status})`);
+        return res.json() as Promise<Todo[]>;
+      })
+      .then((data) => {
+        dispatch({ type: 'SET_TODOS', payload: data });
+      })
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setIsLoading(false));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
+
+  const addTodo = useCallback(async (data: Omit<Todo, 'id' | 'createdAt'>) => {
+    const res = await api.createTodo(data as CreateTodoPayload);
+    if (!res.ok) throw new Error(`Failed to create todo (${res.status})`);
+    const newTodo = (await res.json()) as Todo;
+    dispatch({ type: 'SET_TODOS', payload: [newTodo, ...todos] });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [todos]);
 
-  const setFilter = (f: FilterStatus) => setFilterState(f);
+  const updateTodo = useCallback(async (
+    id: string,
+    updates: Partial<Omit<Todo, 'id' | 'createdAt'>>
+  ) => {
+    const res = await api.updateTodo(id, updates as UpdateTodoPayload);
+    if (!res.ok) throw new Error(`Failed to update todo (${res.status})`);
+    const updated = (await res.json()) as Todo;
+    dispatch({ type: 'EDIT_TODO', payload: { id, updates: updated } });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const deleteTodo = useCallback(async (id: string) => {
+    const res = await api.deleteTodo(id);
+    if (!res.ok) throw new Error(`Failed to delete todo (${res.status})`);
+    dispatch({ type: 'DELETE_TODO', payload: id });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const toggleTodo = useCallback(async (id: string) => {
+    const todo = todos.find((t) => t.id === id);
+    if (!todo) return;
+    const res = await api.updateTodo(id, { completed: !todo.completed });
+    if (!res.ok) throw new Error(`Failed to toggle todo (${res.status})`);
+    const updated = (await res.json()) as Todo;
+    dispatch({ type: 'EDIT_TODO', payload: { id, updates: { completed: updated.completed } } });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [todos]);
 
   const filteredTodos = useMemo(() => {
     switch (filter) {
@@ -64,7 +115,21 @@ export function TodoProvider({ children }: { children: ReactNode }) {
   }, [todos]);
 
   return (
-    <TodoContext.Provider value={{ todos, dispatch, filter, setFilter, filteredTodos, stats }}>
+    <TodoContext.Provider
+      value={{
+        todos,
+        filter,
+        setFilter,
+        filteredTodos,
+        stats,
+        isLoading,
+        error,
+        addTodo,
+        updateTodo,
+        deleteTodo,
+        toggleTodo,
+      }}
+    >
       {children}
     </TodoContext.Provider>
   );

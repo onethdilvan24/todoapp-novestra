@@ -31,11 +31,8 @@ export default function Navbar() {
       {/* Sidebar – desktop */}
       <aside className="hidden md:flex flex-col w-64 min-h-screen bg-white border-r border-gray-100 shadow-sm fixed top-0 left-0 z-20">
         {/* Logo */}
-        <div className="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
-          <div className="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center">
-            <CheckSquare size={16} className="text-white" />
-          </div>
-          <span className="text-lg font-semibold text-gray-800 tracking-tight">Novestra</span>
+        <div className="flex items-center justify-center px-4 py-4 border-b border-gray-100">
+          <img src="/logo.png" alt="Novestra" className="w-full h-auto object-contain max-h-20" />
         </div>
 
         {/* Nav links */}
@@ -86,11 +83,8 @@ export default function Navbar() {
 
       {/* Top bar – mobile */}
       <header className="md:hidden fixed top-0 left-0 right-0 z-30 bg-white border-b border-gray-100 flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center">
-            <CheckSquare size={14} className="text-white" />
-          </div>
-          <span className="text-base font-semibold text-gray-800">Novestra</span>
+        <div className="flex items-center">
+          <img src="/logo.png" alt="Novestra" className="h-9 w-auto object-contain" />
         </div>
         <button
           onClick={() => setMobileOpen((p) => !p)}

@@ -1,11 +1,13 @@
 import { CheckCircle2, Circle, ListTodo, AlertCircle, TrendingUp } from 'lucide-react';
+import { useAuth0 } from '@auth0/auth0-react';
 import { useTodo } from '../../context/TodoContext';
 import StatCard from './StatCard';
 import { formatDate } from '../../utils/helpers';
 
 export default function Dashboard() {
   const { todos, stats } = useTodo();
-  const username = localStorage.getItem('novestra_user') ?? 'there';
+  const { user } = useAuth0();
+  const username = user?.name ?? user?.email ?? 'there';
 
   const recentTodos = [...todos]
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
