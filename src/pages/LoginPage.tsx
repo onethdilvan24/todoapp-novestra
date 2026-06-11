@@ -42,12 +42,12 @@ export default function LoginPage() {
             onClick={() => loginWithRedirect()}
             className="w-full flex items-center justify-center gap-2 py-3 bg-brand-600 text-white text-sm font-semibold rounded-xl hover:bg-brand-700 active:scale-[0.98] transition-all shadow-sm"
           >
-            Sign in with Auth0
+            Sign in/Sign up
             <ArrowRight size={16} />
           </button>
 
           <p className="mt-4 text-center text-xs text-gray-400">
-            New users will be prompted to create an account.
+            Use the same link to create a new account.
           </p>
         </div>
       </div>

@@ -4,7 +4,8 @@ import { useAuth0 } from '@auth0/auth0-react';
 import { Loader } from 'lucide-react';
 
 export default function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuth0();
+  const { isAuthenticated, isLoading, user,getAccessTokenSilently } = useAuth0();
+  console.log('ProtectedRoute - isAuthenticated:', isAuthenticated, 'isLoading:', isLoading, 'user:', user);
 
   if (isLoading) {
     return (

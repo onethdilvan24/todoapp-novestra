@@ -7,15 +7,19 @@ import App from './App.tsx';
 const domain = import.meta.env.VITE_AUTH0_DOMAIN as string;
 const clientId = import.meta.env.VITE_AUTH0_CLIENT_ID as string;
 const audience = import.meta.env.VITE_AUTH0_AUDIENCE as string;
+const scope = import.meta.env.VITE_AUTH0_SCOPE as string;
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Auth0Provider
+      useRefreshTokens={true}
+      cacheLocation="localstorage"
       domain={domain}
       clientId={clientId}
       authorizationParams={{
         redirect_uri: window.location.origin,
         audience,
+        scope,
       }}
     >
       <App />
